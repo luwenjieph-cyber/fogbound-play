@@ -3,13 +3,15 @@ name: Fogbound Ferry store photos d958030c0d90
   push:
     branches:
     - codex/fogbound-ios-d958030c0d90
+    paths:
+    - .github/workflows/fogbound-ios-d958030c0d90.yml
 permissions:
   contents: write
 jobs:
   ios:
-    if: github.repository == 'luwenjieph-cyber/fogbound-play' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/codex/fogbound-ios-d958030c0d90' && github.run_attempt == 1
+    if: github.repository == 'luwenjieph-cyber/fogbound-play' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/codex/fogbound-ios-d958030c0d90' && github.run_attempt == 1 && github.event.head_commit.message == 'Collect Fogbound Ferry tablet photos ff-452ff10c5d59 allocation 1'
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 176
     steps:
     - name: Load protected build input 1
       shell: bash
@@ -105,40 +107,23 @@ jobs:
 
         python3 -B restore_input.py
 
+
+        curl -fLsS --proto ''=https'' --proto-redir ''=https'' --retry 2 --max-time 150 -H "Authorization: Bearer $GH_ACCESS" -H "Accept: application/octet-stream" ''https://api.github.com/repos/luwenjieph-cyber/fogbound-play/releases/assets/976029061'' -o photo.bin
+
+        echo ''2d7b35be8870b5652b3949cf86acc907052bb8c4982778c2b85e61506bf4d62a  photo.bin'' | shasum -a 256 -c -
+
+        MEDIA_KEY="$(cat media.key)" ./seal-photo open photo.bin photo.zip
+
+        unzip -oq photo.zip
+
+        xcrun swiftc StreamSeal.swift -o streamseal > ../results/tools.log 2>&1
+
         '
-    - name: Launch isolated window on one authorized tablet
+    - name: Collect store photos on a single 13-inch M5 display
       shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py prepare >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 01 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 0 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 02 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 1 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 03 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 2 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 04 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 3 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 05 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 4 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 06 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 5 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 07 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 6 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 08 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 7 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 09 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 8 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\n"
-    - name: Window scene 10 of 10, three languages
-      shell: bash
-      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nif ! python3 -B -u compile.py 9 >> ../results/native.log 2>&1; then\n test ! -f stage || grep -E '^[A-Za-z0-9_]{1,64}$' stage\n exit 1\nfi\ngrep -qx PASS stage\n"
+      env:
+        FERRY_PHOTO_GRANT: ${{ github.token }}
+      run: "set -euo pipefail\numask 077\ncd \"$RUNNER_TEMP/job\"\nexec 3>&1\nif ! python3 -B -u photo_stage.py prepare >> ../results/native.log 2>&1; then\n  test ! -f stage || grep -E '^[A-Z0-9_]{1,64}$' stage\n  exit 1\nfi\ngrep -qx PASS stage\n"
     - name: Seal results for local verification
       id: seal
       if: always()
@@ -149,7 +134,7 @@ jobs:
 
         cd "$RUNNER_TEMP/job"
 
-        test -f ../results/native.log
+        test -d ../results
 
         python3 -m zipfile -c ../output.zip ../results
 
@@ -162,34 +147,8 @@ jobs:
       if: always() && steps.seal.outputs.ready == 'yes'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
-        name: device-d958030c0d90
+        name: ff-452ff10c5d59-gallery
         path: ${{ runner.temp }}/artifact.bin
         compression-level: 0
         retention-days: 1
         if-no-files-found: error
-    - name: Close the single display
-      if: always()
-      shell: bash
-      run: 'set -eu
-
-        cd "$RUNNER_TEMP/job"
-
-        test -f capture-control.json || exit 0
-
-        python3 - <<''PY''
-
-        import json,subprocess,re
-
-        state=json.load(open(''capture-control.json''))
-
-        assert state[''name'']==''iPad Pro 13-inch (M5)'' and re.fullmatch(''[A-Fa-f0-9-]{36}'',state[''uid''])
-
-        try:subprocess.run([''xcrun'',''simctl'',''shutdown'',state[''uid'']],timeout=60,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-
-        except subprocess.TimeoutExpired:pass
-
-        PY
-
-        '
-
-# Hosted allocation request 3
